@@ -1,0 +1,42 @@
+# Global values for the pubsub-demo chart.
+image:
+  repository: gcr.io/your-gcp-project-id/pubsub-demo
+  pullPolicy: IfNotPresent
+  tag: ""
+
+gcp:
+  projectId: "pubsub-kcdc2025"
+  serviceAccountSecret: "gcp-credentials"
+
+pubsub:
+  topicId: "board-game-orders"
+  shippingSubscriptionId: "shipping-subscription"
+  marketingSubscriptionId: "marketing-subscription"
+
+services:
+  - name: publisher
+    replicaCount: 1
+    command: ["publisher"]
+
+  - name: subscriber
+    replicaCount: 1
+    command: ["subscriber"]
+
+  - name: shipping
+    replicaCount: 1
+    command: ["shipping"]
+
+  - name: dashboard
+    replicaCount: 1
+    command: ["dashboard"]
+    service:
+      enabled: true
+      type: ClusterIP
+      port: 8050
+
+setup:
+  command: ["setup"]
+
+serviceAccount:
+  create: true
+  name: "" # If not set, a name is generated.

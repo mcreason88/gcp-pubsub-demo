@@ -1,0 +1,26 @@
+{{- range .Values.services }}
+{{- if and .service .service.enabled }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ printf "%s-%s" (include "pubsub-demo.fullname" $) .name | quote }}
+  labels:
+    app.kubernetes.io/name: {{ include "pubsub-demo.name" $ | quote }}
+    app.kubernetes.io/instance: {{ $.Release.Name | quote }}
+    app.kubernetes.io/component: {{ .name | quote }}
+    helm.sh/chart: {{ include "pubsub-demo.chart" $ | quote }}
+    app.kubernetes.io/managed-by: {{ $.Release.Service | quote }}
+spec:
+  type: {{ .service.type }}
+  ports:
+    - port: {{ .service.port }}
+      targetPort: {{ .service.port }}
+      protocol: TCP
+      name: http
+  selector:
+    app.kubernetes.io/name: {{ include "pubsub-demo.name" $ | quote }}
+    app.kubernetes.io/instance: {{ $.Release.Name | quote }}
+    app.kubernetes.io/component: {{ .name | quote }}
+{{- end }}
+{{- end }}
